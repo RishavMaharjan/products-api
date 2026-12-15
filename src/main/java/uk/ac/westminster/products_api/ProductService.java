@@ -34,5 +34,12 @@ public class ProductService {
         addProduct(new DigitalProduct(null, "E-book", 9.99, "https://example.com/ebook.pdf", 4.5));
         addProduct(new PhysicalProduct(null, "Desk Lamp", 24.99, 1.2, "30x15x15 cm"));
     }
+    public List<String> getAllSummaries() {
+        List<String> summaries = new ArrayList<>();
+        for (Product p : products) {
+            summaries.add(p.getSummary());
+        }
+        return summaries;
+    }
 }
 
