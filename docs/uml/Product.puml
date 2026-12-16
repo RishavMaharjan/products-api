@@ -29,4 +29,28 @@ Product <|-- PhysicalProduct
 ' <|.. realisation (implements): DASHED line
 Discountable <|.. DigitalProduct
 Discountable <|.. PhysicalProduct
+
+class ProductController {
+  - productService : ProductService
+}
+
+class ProductService {
+  - repository : ProductRepository
+}
+
+interface ProductRepository {
+  + findAll() : List<Product>
+  + findById(id : Long) : Optional<Product>
+  + save(product : Product) : Product
+  + delete(id : Long) : void
+}
+
+class InMemoryProductRepository {
+  - store : Map<Long, Product>
+  - nextId : Long
+}
+
+ProductRepository <|.. InMemoryProductRepository
+ProductController ..> ProductService
+ProductService ..> ProductRepository
 @enduml

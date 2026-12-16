@@ -1,45 +1,43 @@
 package uk.ac.westminster.products_api;
+
 import org.springframework.stereotype.Service;
-import java.util.ArrayList;
+import uk.ac.westminster.products_api.exception.ProductNotFoundException;
+import uk.ac.westminster.products_api.repository.ProductRepository;
+
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class ProductService {
-    private List<Product> products = new ArrayList<>();
-    private Long nextId = 1L;
-    public List<Product> getAllProducts() {
-        return products;
+    private final ProductRepository productRepository;
+
+    public ProductService(ProductRepository productRepository) {
+        this.productRepository = productRepository;
     }
+
+    public Product getProductById(Long id) {
+        return productRepository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
+    }
+
     public Product addProduct(Product product) {
-        product.setId(nextId++); // use the value, then add one
-        products.add(product);
-        return product;
+        return productRepository.save(product);
     }
-    public Optional<Product> getProductById(Long id) {
-        return products.stream()
-                .filter(p -> p.getId().equals(id))
-                .findFirst();
-    }
+
     public void deleteProduct(Long id) {
-        products.removeIf(p -> p.getId().equals(id));
+        getProductById(id);
+        productRepository.delete(id);
     }
+
     public List<Product> findByName(String name) {
-        return products.stream()
-                .filter(p -> p.getName().contains(name))
+        String query = name.toLowerCase();
+        return productRepository.findAll().stream()
+                .filter(p -> p.getName() != null && p.getName().toLowerCase().contains(query))
                 .toList();
     }
 
-    public ProductService() {
-        addProduct(new DigitalProduct(null, "E-book", 9.99, "https://example.com/ebook.pdf", 4.5));
-        addProduct(new PhysicalProduct(null, "Desk Lamp", 24.99, 1.2, "30x15x15 cm"));
-    }
     public List<String> getAllSummaries() {
-        List<String> summaries = new ArrayList<>();
-        for (Product p : products) {
-            summaries.add(p.getSummary());
-        }
-        return summaries;
+        return productRepository.findAll().stream()
+                .map(Product::getSummary)
+                .toList();
     }
 }
-
