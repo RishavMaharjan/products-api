@@ -1,0 +1,3 @@
+DigitalProductTest and ProductServiceTest cover price and discount validation plus service lookup, save, and delete behavior, while InMemoryProductRepositoryTest verifies in-memory persistence and deletion.
+ProductServiceTest mocks ProductRepository to isolate service logic, and the test suite caught missing IllegalArgumentException checks in Product.setPrice and DigitalProduct.applyDiscount.
+Adding InMemoryProductRepositoryTest raised repository line coverage to 80% (16/20), while controllers, remaining model classes, and ProductService branches remain gaps for future tests.
