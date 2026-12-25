@@ -1,0 +1,65 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+abstract class Product {
+  - id : Long
+  - name : String
+  - price : double
+  + {abstract} getSummary() : String
+}
+
+class DigitalProduct {
+  - downloadUrl : String
+  - discountedPrice : double
+  + applyDiscount(rate : double) : void
+  + getDiscountedPrice() : double
+}
+
+interface Discountable {
+  + applyDiscount(rate : double) : void
+  + getDiscountedPrice() : double
+}
+
+interface ProductRepository {
+  + save(product : Product) : Product
+  + findById(id : Long) : Optional<Product>
+  + findAll() : List<Product>
+  + deleteById(id : Long) : void
+}
+
+class InMemoryProductRepository <<Repository>> {
+  - store : Map<Long, Product>
+  - nextId : Long
+}
+
+class ProductService <<Service>> {
+  - productRepository : ProductRepository
+  + addProduct(product : Product) : Product
+  + getProductById(id : Long) : Product
+}
+
+class ProductController <<RestController>> {
+  - productService : ProductService
+  + getProductById(id : Long) : Product
+  + addProduct(product : Product) : Product
+}
+
+class GlobalExceptionHandler <<ControllerAdvice>> {
+  + handleNotFound(ex : ProductNotFoundException) : ResponseEntity<ErrorResponse>
+}
+
+class ProductNotFoundException
+
+note "Getters and setters omitted" as N1
+
+Product <|-- DigitalProduct
+Discountable <|.. DigitalProduct
+ProductRepository <|.. InMemoryProductRepository
+
+ProductController --> ProductService
+ProductService --> ProductRepository
+ProductService ..> ProductNotFoundException : throws
+GlobalExceptionHandler ..> ProductNotFoundException : handles
+
+ProductNotFoundException --|> RuntimeException
+@enduml
